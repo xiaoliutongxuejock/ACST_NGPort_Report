@@ -132,11 +132,30 @@ GROUP BY CRR_ID, LEFT(T_STAMP, 18), PRODUCT_ID, NX_ROUTE_ID
 
 ## 打包为 Windows 可执行文件
 
+ ibm_db 连接 DB2 数据库时，依赖 IBM 提供的 CLI 驱动 DLL（位于 clidriver/bin/ 目录下的 db2app64.dll、db2cli64.dll
+  等）。源码运行时，这些 DLL 通过 .pth 文件自动注册到系统路径，所以 python ACST_NGPort_Report.py 正常。
+
+  PyInstaller 打包成 EXE 后，两个环节断了：
+  1. .pth 文件不生效 →os.add_dll_directory() 不会被调用，DLL 目录未注册
+  2. clidriver 目录不会自动打包 →即使注册了也找不到 DLL 文件
+
+  结果：ibm_db.connect() 找不到底层 DLL，返回 NULL without setting an exception。
+
+  解决
+
+  代码层面（ACST_NGPort_Report.py）—在 import ibm_db 之前，手动调用 os.add_dll_directory() 注册 clidriver/bin
+  路径，兼容打包后和源码运行两种场景。
+
+  打包层面（.spec 文件或命令行参数）—把 clidriver 目录作为数据文件打包进 EXE，并声明 ibm_db 和 _ibm_db_register_dll
+  为隐藏导入。
+
+  打包命令
+```bash
+  pyinstaller --onefile -w --clean --hidden-import ibm_db --hidden-import _ibm_db_register_dll --add-data "D:\Program Files\Python3.10\Lib\site-packages\clidriver;clidriver" ACST_NGPort_Report.py
+```
 项目已包含 PyInstaller 的 `.spec` 配置文件，可直接打包：
 
-```bash
-pyinstaller ACST_NGPort_Report.spec
-```
+
 
 打包后的 exe 文件位于 `dist/` 目录下。
 
