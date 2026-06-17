@@ -1,7 +1,75 @@
 # -*- coding: utf-8 -*-
 import os
 import sys
-import logging
+import logging  # 提前 import，方便调试
+
+if hasattr(sys, "_MEIPASS"):
+    # ========== DB2 驱动初始化（打包后环境）==========
+    # 优先使用系统已安装的 DB2 客户端（通过注册表 / 默认路径检测），
+    # 找不到再用捆绑的 clidriver
+
+    _sys_db2_path = None
+
+    # 1) 尝试从注册表读取系统 DB2 安装路径
+    try:
+        import winreg
+        for _reg_path in [
+            r"SOFTWARE\IBM\DB2\GLOBAL_PROFILE",
+            r"SOFTWARE\IBM\DB2",
+        ]:
+            try:
+                _key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, _reg_path)
+                try:
+                    _db2path, _ = winreg.QueryValueEx(_key, "DB2PATH")
+                except Exception:
+                    _db2path, _ = winreg.QueryValueEx(_key, "DB2 Path Name")
+                winreg.CloseKey(_key)
+                if _db2path and os.path.isdir(_db2path):
+                    _sys_db2_path = _db2path
+                    break
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+    # 2) 检查常见系统 DB2 安装路径
+    if not _sys_db2_path:
+        for _candidate in [
+            r"C:\Program Files\IBM\SQLLIB",
+            r"C:\Program Files (x86)\IBM\SQLLIB",
+        ]:
+            if os.path.isdir(os.path.join(_candidate, "bin")):
+                _sys_db2_path = _candidate
+                break
+
+    if _sys_db2_path:
+        # ---- 使用系统 DB2 客户端 ----
+        _db2_bin = os.path.join(_sys_db2_path, "bin")
+        os.environ["PATH"] = _db2_bin + os.pathsep + os.environ["PATH"]
+        if hasattr(os, "add_dll_directory"):
+            try:
+                os.add_dll_directory(_db2_bin)
+            except Exception:
+                pass
+    else:
+        # ---- 使用捆绑的 clidriver（无系统 DB2 的机器）----
+        _clidriver_root = os.path.join(sys._MEIPASS, "ibm_db", "clidriver")
+        _clidriver_bin = os.path.join(_clidriver_root, "bin")
+
+        # IBM_DB_HOME 告诉驱动去哪里找 cfg/msg/conv 等支撑文件
+        os.environ["IBM_DB_HOME"] = _clidriver_root
+        os.environ["DB2_HOME"] = _clidriver_root
+
+        os.environ["PATH"] = _clidriver_bin + os.pathsep + os.environ["PATH"]
+        if hasattr(os, "add_dll_directory"):
+            try:
+                os.add_dll_directory(_clidriver_bin)
+            except Exception:
+                pass
+
+    # 清理临时变量
+    del _sys_db2_path
+
 from datetime import datetime, timedelta
 import ibm_db
 import pandas as pd
@@ -19,8 +87,9 @@ DB2_DSN = (
 )
 DB2_USER = "fp2ahisa1"
 DB2_PWD = "f2ahis810"
-OUTPUT_DIR = r"D:\Daily_Reports"  # 报表存放目录
-WEBHOOK_KEY = "380502b1-4e84-4324-b7d1-ef799f71c2a7"  # 企业微信群机器人Webhook的key
+OUTPUT_DIR = r"Daily_Reports"  # 报表存放目录
+#WEBHOOK_KEY = "380502b1-4e84-4324-b7d1-ef799f71c2a7"  # 企业微信群机器人Webhook的key
+WEBHOOK_KEY = "10a8daa7-2b53-4a01-ba48-970576c744db"  # test
 # ---------------------------------------------------------------------------
 
 # 日期格式：YYYYMMDD
