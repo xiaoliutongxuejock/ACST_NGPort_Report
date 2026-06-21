@@ -88,8 +88,8 @@ DB2_DSN = (
 DB2_USER = "fp2ahisa1"
 DB2_PWD = "f2ahis810"
 OUTPUT_DIR = r"Daily_Reports"  # 报表存放目录
-#WEBHOOK_KEY = "380502b1-4e84-4324-b7d1-ef799f71c2a7"  # 企业微信群机器人Webhook的key
-WEBHOOK_KEY = "10a8daa7-2b53-4a01-ba48-970576c744db"  # test
+WEBHOOK_KEY = "380502b1-4e84-4324-b7d1-ef799f71c2a7"  # 企业微信群机器人Webhook的key
+#WEBHOOK_KEY = "10a8daa7-2b53-4a01-ba48-970576c744db"  # test
 # ---------------------------------------------------------------------------
 
 # 日期格式：YYYYMMDD

@@ -73,7 +73,7 @@ DB2_DSN = (
     "PORT=50101;"                # 端口号
     "PROTOCOL=TCPIP;"
     "UID=fp2ahisa1;"             # 用户名
-    "PWD=f2ahis810;"             # 密码
+    "PWD=XXXXX;"             # 密码
     "AUTHENTICATION=SERVER;"
 )
 DB2_USER = "fp2ahisa1"
@@ -94,6 +94,9 @@ python ACST_NGPort_Report.py
 - `Export_Log_YYYYMMDD.log` — 当日日志
 
 同时 Excel 文件会被推送到企业微信群。
+
+### 重要！！！若想打包部署到其他电脑上使用，请使用pyinstaller ACST_NGPort_Report.spec命令，被部署电脑上需安装DB2 CLI客户端
+
 
 ## 核心逻辑说明
 
